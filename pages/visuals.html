@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>visuals — tmptyng</title>
+    <meta name="description" content="Visuals from tmptyng.">
+    <meta property="og:title" content="visuals — tmptyng">
+    <meta property="og:description" content="Visuals from tmptyng.">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="is-loading">
+
+    <div class="bg-shader" aria-hidden="true"></div>
+
+    <div id="cursor" class="cursor" aria-hidden="true"></div>
+    <div id="cursor-small" class="cursor-small" aria-hidden="true"></div>
+
+    <header class="site-header">
+        <div class="header-row">
+            <a class="logo" href="../index.html">tmptyng</a>
+            <nav class="site-nav" aria-label="Main navigation">
+                <div class="nav-collapse" id="nav-collapse">
+                    <ul class="nav-list">
+                        <li><a href="visuals.html" aria-current="page">visuals</a></li>
+                        <li><a href="#">musics</a></li>
+                        <li><a href="writings.html">writings</a></li>
+                        <li><a href="softwares.html">softwares</a></li>
+                        <li><a href="about.html">about</a></li>
+                    </ul>
+                </div>
+                <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-collapse" aria-label="Toggle navigation menu">
+                    <span class="nav-toggle-mark">t</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <div id="intro" class="intro">
+        <div class="intro-text">
+            <p class="intro-line"><span>tmptyng</span></p>
+            <p class="intro-line intro-line--sub"><span>music : writings : visuals : projects</span></p>
+        </div>
+        <div class="intro-bar">
+            <div id="intro-bar-fill" class="intro-bar-fill"></div>
+        </div>
+    </div>
+
+    <main class="hero visuals">
+        <video class="visuals-video" id="visuals-video"
+               src="../assets/videos/valley-overlook_720p_part1.mp4"
+               autoplay muted playsinline preload="metadata"></video>
+
+        <div class="hero-scrim" aria-hidden="true"></div>
+
+        <section class="hero-info" aria-label="Visuals">
+            <div class="hero-heading">
+                <div class="hero-title-wrap">
+                    <h1 class="hero-title" id="hero-title">valley overlook — part 1</h1>
+                </div>
+            </div>
+
+            <!-- One .filmstrip-item per video in assets/videos. data-src is the file, data-title the caption. -->
+            <div class="filmstrip" role="list">
+                <div class="filmstrip-playhead" id="filmstrip-playhead" aria-hidden="true"></div>
+                <button type="button" class="filmstrip-item is-active" role="listitem" data-index="0"
+                        data-src="../assets/videos/valley-overlook_720p_part1.mp4"
+                        data-title="valley overlook — part 1">
+                    <span class="filmstrip-label">01</span>
+                </button>
+                <button type="button" class="filmstrip-item" role="listitem" data-index="1"
+                        data-src="../assets/videos/valley-overlook_720p_part2.mp4"
+                        data-title="valley overlook — part 2">
+                    <span class="filmstrip-label">02</span>
+                </button>
+                <button type="button" class="filmstrip-item" role="listitem" data-index="2"
+                        data-src="../assets/videos/valley-overlook_720p_part3.mp4"
+                        data-title="valley overlook — part 3">
+                    <span class="filmstrip-label">03</span>
+                </button>
+                <button type="button" class="filmstrip-item" role="listitem" data-index="3"
+                        data-src="../assets/videos/valley-overlook_720p_part4.mp4"
+                        data-title="valley overlook — part 4">
+                    <span class="filmstrip-label">04</span>
+                </button>
+                <button type="button" class="filmstrip-item" role="listitem" data-index="4"
+                        data-src="../assets/videos/valley-overlook_720p_part5.mp4"
+                        data-title="valley overlook — part 5">
+                    <span class="filmstrip-label">05</span>
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <script src="../js/main.js"></script>
+</body>
+</html>

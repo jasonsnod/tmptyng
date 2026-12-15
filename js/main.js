@@ -68,6 +68,7 @@
     let items = Array.prototype.slice.call(document.querySelectorAll(".filmstrip-item"));
     let playhead = document.getElementById("filmstrip-playhead");
     let titleEl = document.getElementById("hero-title");
+    let visualsVideo = document.getElementById("visuals-video");
 
     let activeIndex = 0;
 
@@ -91,6 +92,12 @@
                 titleEl.classList.remove("is-swapping");
             }, 200);
         }
+
+        if (visualsVideo && items[activeIndex].dataset.src) {
+            visualsVideo.src = items[activeIndex].dataset.src;
+            let playing = visualsVideo.play();
+            if (playing && playing.catch) playing.catch(function () {});
+        }
     }
 
     items.forEach(function (item) {
@@ -98,6 +105,13 @@
             setActive(Number(item.dataset.index));
         });
     });
+
+    /* ---- Visuals: advance to the next video when one ends ---- */
+    if (visualsVideo && items.length) {
+        visualsVideo.addEventListener("ended", function () {
+            setActive((activeIndex + 1) % items.length);
+        });
+    }
 
     /* ---- Writings rolodex ---- */
     let rolodex = document.getElementById("rolodex");
