@@ -48,50 +48,34 @@
         </div>
     </div>
 
-    <main class="hero visuals">
-        <video class="visuals-video" id="visuals-video"
-               src="../assets/videos/valley-overlook_720p_part1.mp4"
-               autoplay muted playsinline preload="metadata"></video>
+    <main class="visuals">
+        <h1 class="visually-hidden">visuals</h1>
 
-        <div class="hero-scrim" aria-hidden="true"></div>
+        <!--
+            One .visual-tile per piece. Put any mix of <video> and <img> in .visual-stage, in order.
+            Tiles with more than one get arrows automatically (see js/main.js).
+            To link a title elsewhere, wrap its text in an <a>; leave it as plain text for no link.
+            First video: preload="metadata", with "#t=50" picking the second used as its still (it still plays from the start). Others: preload="none".
+            data-start="2" skips the first 2 seconds, for videos that open on black.
+        -->
+        <div class="visual-grid" id="visual-grid">
 
-        <section class="hero-info" aria-label="Visuals">
-            <div class="hero-heading">
-                <div class="hero-title-wrap">
-                    <h1 class="hero-title" id="hero-title">valley overlook — part 1</h1>
+            <article class="visual-tile" data-title="valley overlook">
+                <div class="visual-frame">
+                    <button type="button" class="visual-stage">
+                        <video src="../assets/videos/valley-overlook_720p_part1.mp4#t=50" data-start="2" preload="metadata" playsinline></video>
+                        <video src="../assets/videos/valley-overlook_720p_part2.mp4" preload="none" playsinline></video>
+                        <video src="../assets/videos/valley-overlook_720p_part3.mp4" preload="none" playsinline></video>
+                        <video src="../assets/videos/valley-overlook_720p_part4.mp4" preload="none" playsinline></video>
+                        <video src="../assets/videos/valley-overlook_720p_part5.mp4" preload="none" playsinline></video>
+                    </button>
                 </div>
-            </div>
+                <div class="visual-caption">
+                    <h2 class="visual-title"><a href="https://github.com/jasonsnod/3js-valley-overlook" target="_blank" rel="noopener">valley overlook</a></h2>
+                </div>
+            </article>
 
-            <!-- One .filmstrip-item per video in assets/videos. data-src is the file, data-title the caption. -->
-            <div class="filmstrip" role="list">
-                <div class="filmstrip-playhead" id="filmstrip-playhead" aria-hidden="true"></div>
-                <button type="button" class="filmstrip-item is-active" role="listitem" data-index="0"
-                        data-src="../assets/videos/valley-overlook_720p_part1.mp4"
-                        data-title="valley overlook — part 1">
-                    <span class="filmstrip-label">01</span>
-                </button>
-                <button type="button" class="filmstrip-item" role="listitem" data-index="1"
-                        data-src="../assets/videos/valley-overlook_720p_part2.mp4"
-                        data-title="valley overlook — part 2">
-                    <span class="filmstrip-label">02</span>
-                </button>
-                <button type="button" class="filmstrip-item" role="listitem" data-index="2"
-                        data-src="../assets/videos/valley-overlook_720p_part3.mp4"
-                        data-title="valley overlook — part 3">
-                    <span class="filmstrip-label">03</span>
-                </button>
-                <button type="button" class="filmstrip-item" role="listitem" data-index="3"
-                        data-src="../assets/videos/valley-overlook_720p_part4.mp4"
-                        data-title="valley overlook — part 4">
-                    <span class="filmstrip-label">04</span>
-                </button>
-                <button type="button" class="filmstrip-item" role="listitem" data-index="4"
-                        data-src="../assets/videos/valley-overlook_720p_part5.mp4"
-                        data-title="valley overlook — part 5">
-                    <span class="filmstrip-label">05</span>
-                </button>
-            </div>
-        </section>
+        </div>
     </main>
 
     <script src="../js/main.js"></script>

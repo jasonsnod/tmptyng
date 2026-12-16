@@ -154,6 +154,13 @@ button {
     padding: var(--frame);
     mix-blend-mode: difference;
     color: var(--fg);
+    pointer-events: none;
+}
+
+/* Only the links and menu button catch clicks, not the empty strip around them */
+.site-header a,
+.site-header button {
+    pointer-events: auto;
 }
 
 .header-row {
@@ -273,6 +280,7 @@ button {
 }
 
 .is-loaded .intro {
+    pointer-events: none;
     opacity: 0;
     visibility: hidden;
 }
@@ -449,16 +457,305 @@ button {
 }
 
 /* ---------------------------------------------------------
-   Visuals — full-bleed video player
+   Visuals — tile grid
 --------------------------------------------------------- */
 
-.visuals-video {
+.visually-hidden {
     position: absolute;
-    inset: 0;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.visuals {
+    position: relative;
+    min-height: 100svh;
+    padding: calc(var(--header-h) + var(--frame)) var(--frame) calc(var(--frame) * 2);
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity .6s var(--ease) .2s, transform .6s var(--ease) .2s;
+}
+
+.is-loaded .visuals {
+    opacity: 1;
+    transform: none;
+}
+
+.visual-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 28px var(--gutter);
+}
+
+.visual-frame {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: #000;
+    outline: 1px solid rgba(255, 255, 255, .15);
+    transition: outline-color .3s var(--ease);
+}
+
+.visual-tile:hover .visual-frame,
+.visual-tile.is-active .visual-frame {
+    outline-color: rgba(255, 255, 255, .5);
+}
+
+.visual-stage {
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: .7;
+    transition: opacity .3s var(--ease);
+}
+
+.visual-stage:hover,
+.visual-stage:focus-visible,
+.visual-tile.is-active .visual-stage {
+    opacity: 1;
+}
+
+.visual-stage:focus-visible,
+.visual-arrow:focus-visible,
+.visual-expand:focus-visible {
+    outline: 2px solid var(--fg);
+    outline-offset: -2px;
+}
+
+.visual-stage video,
+.visual-stage img {
+    display: none;
     width: 100%;
     height: 100%;
     object-fit: cover;
+}
+
+.visual-stage .is-current {
+    display: block;
+}
+
+/* Once opened, show the whole frame rather than cropping it to the tile */
+.visual-tile.is-active .visual-stage video,
+.visual-tile.is-active .visual-stage img {
+    object-fit: contain;
+}
+
+/* Play / pause icon: shows what a click will do.
+   Kept off-center so the custom cursor does not sit on top of it. */
+.visual-toggle {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--fg);
+    border-radius: 50%;
+    background: rgba(0, 0, 0, .5);
+    transform: translateX(-50%);
+    opacity: 0;
+    transition: opacity .25s var(--ease);
+    pointer-events: none;
+}
+
+.visual-tile.is-video .visual-toggle {
+    display: flex;
+}
+
+.visual-frame:hover .visual-toggle,
+.visual-stage:focus-visible ~ .visual-toggle {
+    opacity: 1;
+}
+
+.visual-toggle::before {
+    content: "";
+    width: 11px;
+    height: 12px;
+    margin-left: 3px;
+    background: var(--fg);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.visual-tile.is-playing .visual-toggle::before {
+    width: 10px;
+    margin-left: 0;
+    clip-path: polygon(0 0, 33% 0, 33% 100%, 67% 100%, 67% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+/* Touch screens have no hover: show the play icon whenever the video is stopped */
+@media (hover: none) {
+    .visual-frame:hover .visual-toggle {
+        opacity: 0;
+    }
+
+    .visual-tile:not(.is-playing) .visual-frame .visual-toggle {
+        opacity: 1;
+    }
+}
+
+.visual-arrow {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 40px;
+    color: var(--fg);
+    font-size: 1.1rem;
+    text-shadow: 0 0 6px #000;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .25s var(--ease), background .25s var(--ease), visibility 0s linear .25s;
+}
+
+.visual-arrow--prev {
+    left: 0;
+}
+
+.visual-arrow--next {
+    right: 0;
+}
+
+.visual-tile.is-active .visual-arrow {
+    opacity: .8;
+    visibility: visible;
+    background: rgba(0, 0, 0, .3);
+    transition-delay: 0s;
+}
+
+.visual-tile.is-active .visual-arrow:hover {
+    opacity: 1;
+    background: rgba(0, 0, 0, .6);
+}
+
+/* Expand button: corner brackets, or an x once expanded */
+.visual-expand {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, .5);
+    opacity: 0;
+    transition: opacity .25s var(--ease), background .25s var(--ease);
+}
+
+.visual-frame:hover .visual-expand,
+.visual-frame:focus-within .visual-expand,
+.visual-tile.is-expanded .visual-expand {
+    opacity: 1;
+}
+
+.visual-expand:hover {
     background: #000;
+}
+
+.visual-expand::before,
+.visual-expand::after {
+    content: "";
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border: solid var(--fg);
+}
+
+.visual-expand::before {
+    top: 8px;
+    right: 8px;
+    border-width: 1.5px 1.5px 0 0;
+}
+
+.visual-expand::after {
+    bottom: 8px;
+    left: 8px;
+    border-width: 0 0 1.5px 1.5px;
+}
+
+.visual-tile.is-expanded .visual-expand::before,
+.visual-tile.is-expanded .visual-expand::after {
+    inset: 50% auto auto 50%;
+    width: 14px;
+    height: 1.5px;
+    border: 0;
+    background: var(--fg);
+    transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.visual-tile.is-expanded .visual-expand::after {
+    transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+@media (hover: none) {
+    .visual-expand {
+        opacity: 1;
+    }
+}
+
+.visual-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 440;
+    background: rgba(0, 0, 0, .85);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .3s var(--ease), visibility 0s linear .3s;
+}
+
+.visual-backdrop.is-open {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+}
+
+.visual-tile.is-expanded .visual-frame {
+    position: fixed;
+    inset: 0;
+    z-index: 450;
+    margin: auto;
+    width: min(92vw, calc(88svh * 16 / 9));
+    height: fit-content;
+}
+
+/* Holds the tile's place in the grid while its frame is expanded */
+.visual-tile.is-expanded::before {
+    content: "";
+    display: block;
+    aspect-ratio: 16 / 9;
+}
+
+.visual-caption {
+    text-align: center;
+    margin-top: 8px;
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+    opacity: .7;
+}
+
+.visual-title {
+    margin: 0;
+    font-size: inherit;
+    font-weight: 500;
+}
+
+.visual-title a {
+    text-decoration: underline;
+    text-decoration-color: rgba(255, 255, 255, .4);
+    text-underline-offset: 3px;
+}
+
+.visual-title a:hover,
+.visual-title a:focus-visible {
+    text-decoration-color: currentColor;
+}
+
+@media (max-width: 640px) {
+    .visual-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 /* ---------------------------------------------------------

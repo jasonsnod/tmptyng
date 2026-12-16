@@ -68,7 +68,6 @@
     let items = Array.prototype.slice.call(document.querySelectorAll(".filmstrip-item"));
     let playhead = document.getElementById("filmstrip-playhead");
     let titleEl = document.getElementById("hero-title");
-    let visualsVideo = document.getElementById("visuals-video");
 
     let activeIndex = 0;
 
@@ -92,12 +91,6 @@
                 titleEl.classList.remove("is-swapping");
             }, 200);
         }
-
-        if (visualsVideo && items[activeIndex].dataset.src) {
-            visualsVideo.src = items[activeIndex].dataset.src;
-            let playing = visualsVideo.play();
-            if (playing && playing.catch) playing.catch(function () {});
-        }
     }
 
     items.forEach(function (item) {
@@ -106,12 +99,180 @@
         });
     });
 
-    /* ---- Visuals: advance to the next video when one ends ---- */
-    if (visualsVideo && items.length) {
-        visualsVideo.addEventListener("ended", function () {
-            setActive((activeIndex + 1) % items.length);
+    /* ---- Visuals tile grid ---- */
+    let visualTiles = Array.prototype.slice.call(document.querySelectorAll(".visual-tile"));
+    let activeTile = null;
+    let expandedTile = null;
+    let visualBackdrop = null;
+
+    if (visualTiles.length) {
+        visualBackdrop = document.createElement("div");
+        visualBackdrop.className = "visual-backdrop";
+        visualBackdrop.addEventListener("click", function () {
+            if (expandedTile) expandedTile.collapse();
         });
+        document.body.appendChild(visualBackdrop);
     }
+
+    window.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && expandedTile) expandedTile.collapse();
+    });
+
+    function setupVisualTile(tile) {
+        let frame = tile.querySelector(".visual-frame");
+        let stage = tile.querySelector(".visual-stage");
+        if (!frame || !stage) return;
+
+        let slides = Array.prototype.slice.call(stage.querySelectorAll("video, img"));
+        if (!slides.length) return;
+
+        let title = tile.dataset.title || "visual";
+        let current = 0;
+        let opened = false;
+
+        function isVideo(slide) {
+            return slide.tagName === "VIDEO";
+        }
+
+        function updateLabel() {
+            let slide = slides[current];
+            let action = "View ";
+            if (isVideo(slide)) action = slide.paused ? "Play " : "Pause ";
+            let position = slides.length > 1 ? ", " + (current + 1) + " of " + slides.length : "";
+            stage.setAttribute("aria-label", action + title + position);
+            tile.classList.toggle("is-playing", isVideo(slide) && !slide.paused);
+            tile.classList.toggle("is-video", isVideo(slide));
+        }
+
+        function startOver() {
+            let slide = slides[current];
+            if (isVideo(slide)) slide.currentTime = Number(slide.dataset.start) || 0;
+        }
+
+        function play() {
+            if (!isVideo(slides[current])) return;
+            if (slides[current].ended) startOver();
+            let playing = slides[current].play();
+            if (playing) playing.catch(function () {});
+        }
+
+        function pause() {
+            if (isVideo(slides[current])) slides[current].pause();
+        }
+
+        function show(index) {
+            pause();
+            current = (index + slides.length) % slides.length;
+            slides.forEach(function (slide, i) {
+                slide.classList.toggle("is-current", i === current);
+            });
+            updateLabel();
+        }
+
+        function step(direction) {
+            show(current + direction);
+            startOver();
+            play();
+        }
+
+        function addArrow(direction, className, label, mark) {
+            let arrow = document.createElement("button");
+            arrow.type = "button";
+            arrow.className = "visual-arrow " + className;
+            arrow.setAttribute("aria-label", label + " in " + title);
+            arrow.textContent = mark;
+            arrow.addEventListener("click", function () {
+                step(direction);
+            });
+            frame.appendChild(arrow);
+        }
+
+        /* Play / pause icon shown on hover; clicks fall through to the stage button. */
+        let toggleIcon = document.createElement("span");
+        toggleIcon.className = "visual-toggle";
+        toggleIcon.setAttribute("aria-hidden", "true");
+        frame.appendChild(toggleIcon);
+
+        if (slides.length > 1) {
+            addArrow(-1, "visual-arrow--prev", "Previous", "\u2190");
+            addArrow(1, "visual-arrow--next", "Next", "\u2192");
+        }
+
+        slides.filter(isVideo).forEach(function (video) {
+            ["play", "pause", "ended"].forEach(function (type) {
+                video.addEventListener(type, updateLabel);
+            });
+        });
+
+        let expandButton = document.createElement("button");
+        expandButton.type = "button";
+        expandButton.className = "visual-expand";
+        expandButton.setAttribute("aria-label", "Expand " + title);
+        frame.appendChild(expandButton);
+
+        function setExpanded(expanded) {
+            let root = document.documentElement;
+            let hasScrollbar = window.innerWidth > root.clientWidth;
+
+            expandedTile = expanded ? controls : null;
+            tile.classList.toggle("is-expanded", expanded);
+            visualBackdrop.classList.toggle("is-open", expanded);
+            expandButton.setAttribute("aria-label", (expanded ? "Close expanded " : "Expand ") + title);
+
+            /* Hold the page still behind the expanded tile, without a scrollbar jump */
+            root.style.scrollbarGutter = expanded && hasScrollbar ? "stable" : "";
+            root.style.overflow = expanded ? "hidden" : "";
+
+            /* Keep keyboard focus inside the expanded tile */
+            let header = document.querySelector(".site-header");
+            let caption = tile.querySelector(".visual-caption");
+            visualTiles.concat(header, caption).forEach(function (el) {
+                if (el && el !== tile) el.inert = expanded;
+            });
+        }
+
+        let controls = {
+            deactivate: function () {
+                pause();
+                tile.classList.remove("is-active");
+            },
+            collapse: function () {
+                setExpanded(false);
+            }
+        };
+
+        function activate() {
+            if (activeTile) activeTile.deactivate();
+            activeTile = controls;
+            tile.classList.add("is-active");
+            /* The still frame may come from mid-video, so start from the top. */
+            if (!opened) startOver();
+            opened = true;
+            play();
+        }
+
+        expandButton.addEventListener("click", function () {
+            let expand = expandedTile !== controls;
+            setExpanded(expand);
+            if (expand && activeTile !== controls) activate();
+        });
+
+        /* First click activates and plays; later clicks toggle play / pause. */
+        stage.addEventListener("click", function (e) {
+            if (activeTile !== controls) {
+                activate();
+                return;
+            }
+            /* Ignore the second half of a double-click, which would pause straight away. */
+            if (e.detail > 1) return;
+            if (isVideo(slides[current]) && !slides[current].paused) pause();
+            else play();
+        });
+
+        show(0);
+    }
+
+    visualTiles.forEach(setupVisualTile);
 
     /* ---- Writings rolodex ---- */
     let rolodex = document.getElementById("rolodex");
