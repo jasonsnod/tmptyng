@@ -36,28 +36,52 @@ body {
     background-attachment: fixed;
 }
 
+/* Blurred band of light sweeping across the background.
+   The blur is baked into the image and only transforms are animated, so the GPU
+   can slide it without repainting. A live blur() or an animated mask here
+   repaints the page every frame, which makes the custom cursor lag. */
 .bg-shader {
+    --band-half: calc(46.5vw + 13.5vh);
+    --band-fade: calc(45.4vw + 2.5vh);
     position: fixed;
-    inset: -10%;
-    background-image:
-        linear-gradient(rgba(0, 0, 0, .55), rgba(0, 0, 0, .55)),
-        url("../assets/images/backgrounds/tmptyng_static_site_background.jpg");
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    filter: blur(45px);
+    top: -10%;
+    left: 0;
+    width: calc(var(--band-half) * 2);
+    height: 120%;
+    overflow: hidden;
     opacity: .7;
-    -webkit-mask-image: linear-gradient(100deg, transparent 0%, transparent 38%, #000 50%, transparent 62%, transparent 100%);
-    mask-image: linear-gradient(100deg, transparent 0%, transparent 38%, #000 50%, transparent 62%, transparent 100%);
-    -webkit-mask-size: 320% 100%;
-    mask-size: 320% 100%;
+    -webkit-mask-image: linear-gradient(100deg, transparent calc(50% - var(--band-fade)), #000 50%, transparent calc(50% + var(--band-fade)));
+    mask-image: linear-gradient(100deg, transparent calc(50% - var(--band-fade)), #000 50%, transparent calc(50% + var(--band-fade)));
     animation: shader-sweep 10s linear infinite;
+    will-change: transform;
     pointer-events: none;
 }
 
+/* Moves opposite to the band, so the image itself stays still on screen.
+   Keep this a real element: Chromium repaints every frame if it is a ::before. */
+.bg-shader-image {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 120vw;
+    height: 100%;
+    background-image:
+        linear-gradient(rgba(0, 0, 0, .55), rgba(0, 0, 0, .55)),
+        url("../assets/images/backgrounds/tmptyng_static_site_background_blurred.jpg");
+    background-size: cover;
+    background-position: center;
+    animation: shader-hold 10s linear infinite;
+    will-change: transform;
+}
+
 @keyframes shader-sweep {
-    from { -webkit-mask-position: 140% 0; mask-position: 140% 0; }
-    to   { -webkit-mask-position: -40% 0; mask-position: -40% 0; }
+    from { transform: translateX(calc(-187.6vw - var(--band-half))); }
+    to   { transform: translateX(calc(287.6vw - var(--band-half))); }
+}
+
+@keyframes shader-hold {
+    from { transform: translateX(calc(177.6vw + var(--band-half))); }
+    to   { transform: translateX(calc(-297.6vw + var(--band-half))); }
 }
 
 a {
